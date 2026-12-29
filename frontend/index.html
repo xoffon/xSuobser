@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xSuobser</title>
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"><i></i><i></i></span><span>x<span class="brand-light">Suobser</span></span></div>
+  <nav id="nav" aria-label="Ana navigasyon">
+    <button data-action="tab" data-tab="edit" class="nav-item active">Arşiv</button>
+    <button data-action="tab" data-tab="rank" class="nav-item">Sıralamalar</button>
+    <button data-action="tab" data-tab="compare" class="nav-item">Karşılaştırma</button>
+    <button data-action="tab" data-tab="export" class="nav-item">Paylaş</button>
+  </nav>
+  <div class="top-actions"><span id="dirty" class="save-status"></span><button id="save" data-action="save" class="primary"><span>Kaydet</span><kbd>⌘ S</kbd></button></div>
+</header>
+<div class="workspace" id="workspace">
+  <aside class="archive" id="archive">
+    <div class="archive-top">
+      <div class="section-title"><h2>Film arşivi</h2><span id="count" class="count"></span></div>
+      <button class="new-film" data-action="new">＋ <span>Yeni film</span></button>
+      <label class="search"><span>⌕</span><input id="archive-search" placeholder="Film veya not ara" aria-label="Film veya not ara"></label>
+      <div class="archive-filters"><select id="archive-genre" aria-label="Film türü"></select><select id="archive-sort" aria-label="Arşivi sırala"><option value="recent">Son izlenen</option><option value="high">Puan</option><option value="title">Film adı</option><option value="year">Yıl</option></select></div>
+    </div>
+    <div id="archive-list" class="archive-list"></div>
+    <div class="archive-bottom"><button data-action="profiles">⚙ <span>Ağırlık profilleri</span></button><button data-action="folder">↗ <span>Arşiv klasörü</span></button></div>
+  </aside>
+  <main class="main" id="main" aria-label="Çalışma alanı"></main>
+  <aside class="inspector" id="inspector" aria-label="Film notları"></aside>
+  <div class="resize-handle left" data-resize="left" role="separator" aria-label="Arşiv genişliği" aria-orientation="vertical" tabindex="0"></div>
+  <div class="resize-handle right" data-resize="right" role="separator" aria-label="Not paneli genişliği" aria-orientation="vertical" tabindex="0"></div>
+</div>
+<footer class="statusbar"><div><span class="dot"></span><span id="status">Arşiv açılıyor…</span></div><span id="mode">xSuobser · 1.1</span></footer>
+</div>
+<div id="fatal" class="fatal" hidden><div class="fatal-box"><div class="brand"><span class="brand-mark"><i></i><i></i></span>xSuobser</div><h1>Arşiv açılamadı</h1><p id="fatal-message"></p><p class="muted">Diğer CineRust / xSuobser uygulamasını tamamen kapat (⌘Q). Dosya kilidini silme.</p><button class="primary" data-action="retry">Yeniden dene</button></div></div>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+<div id="busy" class="busy" hidden><div>İşlem tamamlanıyor…</div></div>
+</body>
+</html>

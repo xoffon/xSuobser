@@ -1,0 +1,87 @@
+name: macOS builds
+"on":
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "frontend/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/macos-release.yml"
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Browser layout and interactions
+        env:
+          XSUOBSER_TEST_OUTPUT: ${{ runner.temp }}/xsuobser-ui
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ui-venv"
+          source "$RUNNER_TEMP/ui-venv/bin/activate"
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/test_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: ${{ runner.temp }}/xsuobser-ui
+          if-no-files-found: warn
+
+  build:
+    name: Build macOS (${{ matrix.arch }})
+    needs: browser-test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          rustup update stable
+          rustup default stable
+          rustup target add "${{ matrix.target }}"
+          cargo install tauri-cli --version 2.13.1 --locked
+      - name: Static and demo tests
+        run: |
+          python3 tests/check_package.py
+          node tests/test_demo_logic.cjs
+      - name: Build, validate and measure macOS bundle
+        id: package
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
+          XSUOBSER_SMOKE: "1"
+        run: ./scripts/build-macos.sh "${{ matrix.target }}"
+      - name: Report size
+        env:
+          DIST: ${{ steps.package.outputs.dist }}
+        run: |
+          python3 scripts/measure-source.py >> "$DIST"/size-${{ matrix.arch }}.txt
+          cat "$DIST"/size-*.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q 'TARGET=OVER' "$DIST"/size-*.txt; then
+            echo "::warning::Size target exceeded. Review measured values before publishing this build."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: ${{ steps.package.outputs.dist }}/*
+          if-no-files-found: error
+          compression-level: 0

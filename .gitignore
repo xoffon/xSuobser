@@ -1,0 +1,33 @@
+# Generated build files; Cargo.lock is deliberately NOT ignored.
+/dist/
+/src-tauri/target/
+/src-tauri/gen/
+/target/
+/.build-cache/
+/.release-output/
+/.ui-test-venv/
+/.venv/
+/node_modules/
+**/__pycache__/
+.DS_Store
+*.dmg
+*.app/
+*.dSYM/
+*.zip
+.env
+.env.*
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+# Private archive data and backups (never commit).
+**/reviews.json
+**/weights.json
+**/.lock
+**/*.bak
+**/*.tmp
+**/cine-rust/
+/test-archive/
+/legacy-v*/
