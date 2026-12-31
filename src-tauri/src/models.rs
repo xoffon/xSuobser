@@ -1,38 +1,37 @@
+use crate::i18n::AppError;
 use chrono::{Local, NaiveDate};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
-pub type Res<T> = Result<T, String>;
+pub type Res<T> = Result<T, AppError>;
 
 macro_rules! criteria {
-    ($($variant:ident => ($code:literal, $label:literal, $hint:literal)),+ $(,)?) => {
+    ($($variant:ident => $code:literal),+ $(,)?) => {
         #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
         pub enum Criterion { $(#[serde(rename=$code)] $variant),+ }
         impl Criterion {
             pub const ALL: [Self; 13] = [$(Self::$variant),+];
             pub fn code(self) -> &'static str { match self { $(Self::$variant => $code),+ } }
-            pub fn label(self) -> &'static str { match self { $(Self::$variant => $label),+ } }
-            pub fn hint(self) -> &'static str { match self { $(Self::$variant => $hint),+ } }
             pub fn parse(code: &str) -> Res<Self> {
-                Self::ALL.into_iter().find(|c| c.code() == code).ok_or_else(|| format!("Geçersiz kriter: {code}"))
+                Self::ALL.into_iter().find(|c| c.code() == code).ok_or_else(|| AppError::new("error.criterion").with("value", code))
             }
         }
     }
 }
 criteria! {
-    StoryAndPlot => ("1.1", "Hikâye ve kurgu", "Neden-sonuç, iç tutarlılık, çatışma ve çözüm."),
-    CharacterDevelopment => ("1.2", "Karakterler ve karakter gelişimi", "Motivasyon, derinlik ve değişimin inandırıcılığı."),
-    Worldbuilding => ("1.3", "Dünya inşası", "Dünyanın kuralları, atmosferi ve tutarlılığı."),
-    Direction => ("1.4", "Yönetmenlik", "Vizyon, sahne tercihleri ve bütünlük."),
-    Cinematography => ("1.5", "Görüntü yönetimi", "Işık, renk, kompozisyon ve kamera hareketleri."),
-    Acting => ("1.6", "Oyunculuk", "İnandırıcılık, nüans ve karakterler arası etkileşim."),
-    DialogueAndSubtext => ("1.7", "Diyaloglar ve alt metin", "Doğallık, anlatım ve söylenmeyen anlamlar."),
-    EditingAndPacing => ("1.8", "Kurgu montajı ve tempo", "Akış, ritim ve sahneler arası geçişler."),
-    MusicAndSoundDesign => ("1.9", "Müzik ve ses tasarımı", "Sesin anlatı, atmosfer ve duyguya katkısı."),
-    ProductionDesign => ("1.10", "Sanat ve prodüksiyon tasarımı", "Mekân, kostüm, dekor ve görsel dünya."),
-    ThematicDepth => ("1.11", "Tematik, felsefi ve psikolojik derinlik", "Temaların işlenmesi, katmanlar ve düşünsel bütünlük."),
-    Originality => ("1.12", "Özgünlük ve yaratıcılık", "Yaratıcı tercihler ve klişelerin kullanımı."),
-    Impact => ("1.13", "Duygusal ve entelektüel etki", "İzleyicide bıraktığı kalıcı duygu ve düşünceler.")
+    StoryAndPlot => "1.1",
+    CharacterDevelopment => "1.2",
+    Worldbuilding => "1.3",
+    Direction => "1.4",
+    Cinematography => "1.5",
+    Acting => "1.6",
+    DialogueAndSubtext => "1.7",
+    EditingAndPacing => "1.8",
+    MusicAndSoundDesign => "1.9",
+    ProductionDesign => "1.10",
+    ThematicDepth => "1.11",
+    Originality => "1.12",
+    Impact => "1.13"
 }
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Rating { pub score: Option<f64>, pub note: Option<String> }
@@ -57,7 +56,7 @@ impl Weights {
         Ok(())
     }
     pub fn get(&self, name: &str) -> Res<&WeightMap> {
-        self.profiles.get(name).ok_or_else(|| format!("Profil bulunamadı: {name}"))
+        self.profiles.get(name).ok_or_else(|| AppError::new("error.profileMissing").with("value", name))
     }
     pub fn choose(&self, explicit: Option<&str>, r: &Review, auto: bool) -> Res<String> {
         let name = explicit.map(str::to_owned)
@@ -76,14 +75,14 @@ impl Weights {
 }
 pub fn validate_weight(w: f64) -> Res<()> {
     if w.is_finite() && (0.0..=1_000_000.0).contains(&w) { Ok(()) }
-    else { Err("Ağırlık 0–1000000 arasında sonlu olmalı.".into()) }
+    else { Err(AppError::new("error.weight")) }
 }
 pub fn parse_score(s: &str) -> Res<Option<f64>> {
     let s = s.trim();
     if matches!(s.to_ascii_lowercase().as_str(), "" | "-" | "na" | "n/a") { return Ok(None); }
-    let n: f64 = s.replace(',', ".").parse().map_err(|_| "0–10 arası puan veya N/A girin.".to_string())?;
+    let n: f64 = s.replace(',', ".").parse().map_err(|_| AppError::new("error.parseScore"))?;
     if (0.0..=10.0).contains(&n) && (n*2.0).fract()==0.0 { Ok(Some(n)) }
-    else { Err("Puan 0–10 arası, 0.5 adımlı olmalı.".into()) }
+    else { Err(AppError::new("error.scoreStep")) }
 }
 pub fn fold(s: &str) -> String { s.to_lowercase().replace('ı', "i").replace('\u{307}', "") }
 pub fn genres(s: &str) -> Vec<String> {
@@ -94,7 +93,7 @@ pub fn slug(title: &str, year: u16) -> String {
     let x: String = fold(title).chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).collect();
     format!("{}-{year}", x.split('-').filter(|s| !s.is_empty()).collect::<Vec<_>>().join("-"))
 }
-pub fn date(s: &str) -> Res<NaiveDate> { NaiveDate::parse_from_str(s, "%Y-%m-%d").map_err(|_| "Tarih YYYY-MM-DD biçiminde olmalı.".into()) }
+pub fn date(s: &str) -> Res<NaiveDate> { NaiveDate::parse_from_str(s, "%Y-%m-%d").map_err(|_| AppError::new("error.dateFormat")) }
 pub fn optional(s: String) -> Option<String> { if s.trim().is_empty() { None } else { Some(s) } }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Review {
@@ -108,13 +107,13 @@ pub struct Review {
 }
 impl Review {
     pub fn new(title: String, year: u16) -> Res<Self> {
-        if title.trim().is_empty() || !(1880..=2200).contains(&year) { return Err("Film adı ve geçerli yapım yılı (1880–2200) gerekli.".into()); }
+        if title.trim().is_empty() || !(1880..=2200).contains(&year) { return Err(AppError::new("error.titleYear")); }
         Ok(Self { id: Uuid::new_v4().to_string(), slug: slug(&title,year), title, year, watched_date: Local::now().date_naive(), genres: vec![], contains_spoilers: false,
             ratings: Criterion::ALL.into_iter().map(|c|(c,Rating::default())).collect(), summary: None, profile: None })
     }
     pub fn validate(&self) -> Res<()> {
-        if self.id.is_empty() || self.title.trim().is_empty() || !(1880..=2200).contains(&self.year) { return Err("Geçersiz film kaydı.".into()); }
-        for r in self.ratings.values() { if let Some(n)=r.score { if !n.is_finite() || !(0.0..=10.0).contains(&n) { return Err("Arşivde geçersiz puan.".into()); } } }
+        if self.id.is_empty() || self.title.trim().is_empty() || !(1880..=2200).contains(&self.year) { return Err(AppError::new("error.invalidReview")); }
+        for r in self.ratings.values() { if let Some(n)=r.score { if !n.is_finite() || !(0.0..=10.0).contains(&n) { return Err(AppError::new("error.invalidScore")); } } }
         Ok(())
     }
     pub fn score(&self, w: &WeightMap) -> Option<f64> {

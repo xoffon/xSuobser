@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>xSuobser</title>
 <link rel="stylesheet" href="style.css">
+<script src="locales/catalogs.js" defer></script>
+<script src="i18n.js" defer></script>
 <script src="data.js" defer></script>
 <script src="app.js" defer></script>
 </head>
@@ -12,34 +14,34 @@
 <div id="app">
 <header class="topbar">
   <div class="brand"><span class="brand-mark"><i></i><i></i></span><span>x<span class="brand-light">Suobser</span></span></div>
-  <nav id="nav" aria-label="Ana navigasyon">
-    <button data-action="tab" data-tab="edit" class="nav-item active">Arşiv</button>
-    <button data-action="tab" data-tab="rank" class="nav-item">Sıralamalar</button>
-    <button data-action="tab" data-tab="compare" class="nav-item">Karşılaştırma</button>
-    <button data-action="tab" data-tab="export" class="nav-item">Paylaş</button>
+  <nav id="nav" data-i18n-aria-label="nav.label">
+    <button data-action="tab" data-tab="edit" class="nav-item active" data-i18n="nav.archive"></button>
+    <button data-action="tab" data-tab="rank" class="nav-item" data-i18n="nav.rank"></button>
+    <button data-action="tab" data-tab="compare" class="nav-item" data-i18n="nav.compare"></button>
+    <button data-action="tab" data-tab="export" class="nav-item" data-i18n="nav.export"></button>
   </nav>
-  <div class="top-actions"><span id="dirty" class="save-status"></span><button id="save" data-action="save" class="primary"><span>Kaydet</span><kbd>⌘ S</kbd></button></div>
+  <div class="top-actions"><span id="dirty" class="save-status"></span><button id="save" data-action="save" class="primary"><span data-i18n="action.save"></span><kbd>⌘ S</kbd></button></div>
 </header>
 <div class="workspace" id="workspace">
   <aside class="archive" id="archive">
     <div class="archive-top">
-      <div class="section-title"><h2>Film arşivi</h2><span id="count" class="count"></span></div>
-      <button class="new-film" data-action="new">＋ <span>Yeni film</span></button>
-      <label class="search"><span>⌕</span><input id="archive-search" placeholder="Film veya not ara" aria-label="Film veya not ara"></label>
-      <div class="archive-filters"><select id="archive-genre" aria-label="Film türü"></select><select id="archive-sort" aria-label="Arşivi sırala"><option value="recent">Son izlenen</option><option value="high">Puan</option><option value="title">Film adı</option><option value="year">Yıl</option></select></div>
+      <div class="section-title"><h2 data-i18n="archive.title"></h2><span id="count" class="count"></span></div>
+      <button class="new-film" data-action="new">＋ <span data-i18n="archive.new"></span></button>
+      <label class="search"><span>⌕</span><input id="archive-search" data-i18n-placeholder="archive.search" data-i18n-aria-label="archive.search"></label>
+      <div class="archive-filters"><select id="archive-genre" data-i18n-aria-label="archive.genre"></select><select id="archive-sort" data-i18n-aria-label="archive.sort"><option value="recent" data-i18n="archive.recent"></option><option value="high" data-i18n="score.label"></option><option value="title" data-i18n="film.title"></option><option value="year" data-i18n="film.year"></option></select></div>
     </div>
     <div id="archive-list" class="archive-list"></div>
-    <div class="archive-bottom"><button data-action="profiles">⚙ <span>Ağırlık profilleri</span></button><button data-action="folder">↗ <span>Arşiv klasörü</span></button></div>
+    <div class="archive-bottom"><button data-action="profiles">⚙ <span data-i18n="profile.title"></span></button><button data-action="folder">↗ <span data-i18n="archive.folder"></span></button><button data-action="settings">⚙ <span data-i18n="settings.title"></span></button></div>
   </aside>
-  <main class="main" id="main" aria-label="Çalışma alanı"></main>
-  <aside class="inspector" id="inspector" aria-label="Film notları"></aside>
-  <div class="resize-handle left" data-resize="left" role="separator" aria-label="Arşiv genişliği" aria-orientation="vertical" tabindex="0"></div>
-  <div class="resize-handle right" data-resize="right" role="separator" aria-label="Not paneli genişliği" aria-orientation="vertical" tabindex="0"></div>
+  <main class="main" id="main" data-i18n-aria-label="layout.workspace"></main>
+  <aside class="inspector" id="inspector" data-i18n-aria-label="layout.filmNotes"></aside>
+  <div class="resize-handle left" data-resize="left" role="separator" data-i18n-aria-label="archive.width" aria-orientation="vertical" tabindex="0"></div>
+  <div class="resize-handle right" data-resize="right" role="separator" data-i18n-aria-label="layout.notesWidth" aria-orientation="vertical" tabindex="0"></div>
 </div>
-<footer class="statusbar"><div><span class="dot"></span><span id="status">Arşiv açılıyor…</span></div><span id="mode">xSuobser · 1.1</span></footer>
+<footer class="statusbar"><div><span class="dot"></span><span id="status" role="status"></span></div><span id="mode"></span></footer>
 </div>
-<div id="fatal" class="fatal" hidden><div class="fatal-box"><div class="brand"><span class="brand-mark"><i></i><i></i></span>xSuobser</div><h1>Arşiv açılamadı</h1><p id="fatal-message"></p><p class="muted">Diğer CineRust / xSuobser uygulamasını tamamen kapat (⌘Q). Dosya kilidini silme.</p><button class="primary" data-action="retry">Yeniden dene</button></div></div>
-<dialog id="dialog"><div id="dialog-content"></div></dialog>
-<div id="busy" class="busy" hidden><div>İşlem tamamlanıyor…</div></div>
+<div id="fatal" class="fatal" hidden><div class="fatal-box"><div class="brand"><span class="brand-mark"><i></i><i></i></span>xSuobser</div><h1 data-i18n="archive.failed"></h1><p id="fatal-message"></p><p class="muted" data-i18n="archive.lockHelp"></p><button class="primary" data-action="retry" data-i18n="archive.retry"></button></div></div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+<div id="busy" class="busy" hidden><div data-i18n="layout.busy"></div></div>
 </body>
 </html>

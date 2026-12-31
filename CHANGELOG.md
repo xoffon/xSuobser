@@ -1,3 +1,11 @@
+# 1.2.0 Multilingual Lightweight Edition
+
+- Add English and Turkish with system language detection, English fallback and a persistent language preference.
+- Apply language changes to the current view, filters, scores, dates and application menu while preserving unsaved edits.
+- Localize the 13 criteria and their explanations, archive workflows, ranking, comparison, Markdown exports and Rust error messages.
+- Keep the existing archive location, data format, criterion codes, JSON and CSV exports, and GPL-3.0 license.
+- Add automatic catalog consistency, offline UI, language persistence and v1.1.0 archive compatibility tests.
+
 # 1.1.0 Lightweight Edition
 - Remove the obsolete CLI-only clap dependency and derive.
 - Explicit minimal macOS Tauri features and static ACL; unused command pruning.

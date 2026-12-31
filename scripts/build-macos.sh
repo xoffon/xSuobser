@@ -15,12 +15,12 @@ esac
 TARGET="${1:-$NATIVE}"
 [ "$TARGET" = "$NATIVE" ] || { echo "Use a native runner for $TARGET (host: $NATIVE)."; exit 1; }
 case "$TARGET" in aarch64-apple-darwin) ARCH=arm64;; x86_64-apple-darwin) ARCH=x86_64;; esac
-VERSION=1.1.0
+VERSION="$(plutil -extract version raw -o - "$ROOT/src-tauri/tauri.conf.json")"
 if ! cargo tauri --version >/dev/null 2>&1; then
   cargo install tauri-cli --version 2.13.1 --locked
 fi
 cargo tauri --version
-export CARGO_TARGET_DIR="$ROOT/src-tauri/target"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/src-tauri/target}"
 export APPLE_SIGNING_IDENTITY="${APPLE_SIGNING_IDENTITY:--}"
 export CARGO_INCREMENTAL=0
 cargo test --locked --manifest-path "$ROOT/src-tauri/Cargo.toml" --target "$TARGET" --all-targets

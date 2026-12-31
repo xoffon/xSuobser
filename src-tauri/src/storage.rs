@@ -1,13 +1,14 @@
+use crate::i18n::AppError;
 use crate::models::*;
 use fs2::FileExt;
 use serde::{Serialize, de::DeserializeOwned};
 use std::{fs::{self, File, OpenOptions}, io::Write, path::{Path, PathBuf}, collections::BTreeSet};
 use uuid::Uuid;
 pub struct Store { pub dir: PathBuf, _lock: File }
-fn err(e: impl std::fmt::Display) -> String { e.to_string() }
+fn err(e: impl std::fmt::Display) -> AppError { AppError::new("error.io").with("detail", e) }
 fn read<T: DeserializeOwned>(p:&Path)->Res<Option<T>> {
     match fs::read(p) {
-        Ok(bytes)=>serde_json::from_slice(&bytes).map(Some).map_err(|e|format!("{} okunamadı; dosya değiştirilmedi: {e}",p.display())),
+        Ok(bytes)=>serde_json::from_slice(&bytes).map(Some).map_err(|e|AppError::new("error.archiveRead").with("path", p.display()).with("detail", e)),
         Err(e) if e.kind()==std::io::ErrorKind::NotFound=>Ok(None),
         Err(e)=>Err(err(e))
     }
@@ -18,8 +19,8 @@ pub fn write_new(p:&Path, bytes:&[u8])->Res<()> {
 }
 fn atomic<T:Serialize+?Sized>(p:&Path, value:&T)->Res<()> {
     let data=serde_json::to_vec_pretty(value).map_err(err)?;
-    let dir=p.parent().ok_or("Dosya üst dizini yok")?;
-    let name=p.file_name().ok_or("Dosya adı yok")?.to_string_lossy();
+    let dir=p.parent().ok_or_else(|| AppError::new("error.parentMissing"))?;
+    let name=p.file_name().ok_or_else(|| AppError::new("error.filenameMissing"))?.to_string_lossy();
     let tmp=dir.join(format!(".{name}.{}.tmp",Uuid::new_v4()));
     write_new(&tmp,&data)?;
     if p.exists() {
@@ -32,16 +33,16 @@ fn atomic<T:Serialize+?Sized>(p:&Path, value:&T)->Res<()> {
 }
 impl Store {
     pub fn open(dir:Option<PathBuf>)->Res<Self> {
-        let dir=match dir {Some(p)=>p,None=>PathBuf::from(std::env::var_os("HOME").ok_or("HOME bulunamadı")?).join("Library/Application Support/cine-rust")};
+        let dir=match dir {Some(p)=>p,None=>PathBuf::from(std::env::var_os("HOME").ok_or_else(|| AppError::new("error.homeMissing"))?).join("Library/Application Support/cine-rust")};
         fs::create_dir_all(&dir).map_err(err)?;
         let file=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(dir.join(".lock")).map_err(err)?;
-        FileExt::try_lock_exclusive(&file).map_err(|e|format!("Arşiv kilitli veya erişilemiyor: {e}"))?;
+        FileExt::try_lock_exclusive(&file).map_err(|e|AppError::new("error.archiveLock").with("detail", e))?;
         Ok(Self{dir,_lock:file})
     }
     pub fn reviews(&self)->Res<Vec<Review>> {
         let r:Vec<Review>=read(&self.dir.join("reviews.json"))?.unwrap_or_default();
         let mut ids=BTreeSet::new();
-        for x in &r { x.validate()?; if !ids.insert(&x.id) { return Err("Arşivde tekrar eden ID; otomatik değişiklik yapılmadı.".into()); } }
+        for x in &r { x.validate()?; if !ids.insert(&x.id) { return Err(AppError::new("error.duplicateId")); } }
         Ok(r)
     }
     pub fn weights(&self)->Res<Weights> {

@@ -1,16 +1,14 @@
-# xSuobser 1.1.0 — Lightweight Edition
+# xSuobser 1.2.0 — Multilingual Lightweight Edition
 
 A local-first personal film review application for macOS. Tauri 2, Rust and a plain HTML/CSS/JavaScript frontend. No user account, server, Node runtime, Chromium bundle, CDN, analytics or movie API is needed.
 
 ## Install (end users)
 
-Download the DMG for your Mac from [GitHub Releases](https://github.com/xoffon/xSuobser/releases):
-- Apple Silicon: `xSuobser-1.1.0-arm64.dmg`
-- Intel: `xSuobser-1.1.0-x86_64.dmg`, when available
+The 1.2.0 Apple Silicon package is named `xSuobser-v1.2.0-Multilingual-Lightweight-arm64.dmg`. Published versions are listed on [GitHub Releases](https://github.com/xoffon/xSuobser/releases).
 
 Open the DMG and drag xSuobser.app into Applications. No Rust, Cargo, Node or extra packages are required to run the installed app. The configured minimum is macOS 12.
 
-The DMGs use ad-hoc signing by default and are not notarized. macOS Gatekeeper may block a downloaded build. Each published DMG has a SHA-256 checksum on the same release page.
+The DMGs use ad-hoc signing by default and are not notarized. macOS Gatekeeper may block a downloaded build.
 
 ## Features
 
@@ -21,13 +19,19 @@ The DMGs use ad-hoc signing by default and are not notarized. macOS Gatekeeper m
 - Native file save dialog, unsaved-change confirmation, lock retry and versioned archive backups.
 - Resizable panels, no bundled font or external frontend dependency.
 
+## Language
+
+Open **Settings → Language** to choose **English**, **Türkçe** or **System language**. The app follows the system language on first launch and uses English for unsupported languages and missing translations. Explicit choices are saved locally and apply immediately to the current view, with its filters and unsaved draft intact.
+
+The interface, app menus and Markdown exports use the selected language. JSON and CSV keep their stable field names and data values. Apple-provided controls such as the native calendar, save dialog buttons and system menus may use the macOS language.
+
 ## Existing data
 
-Identical v1.0.0 bundle identifier and archive path:
+The original bundle identifier and archive path are used:
 
 `~/Library/Application Support/cine-rust/`
 
-Existing `reviews.json`, `weights.json`, `.lock` and backups remain in place. No migration or automatic deletion occurs. Close earlier versions before opening the same archive; the lock prevents concurrent writers. Back up the directory separately before testing a new version. The prior storage, models and ranking code is unchanged. Export rendering is unchanged except for the removal of a CLI derive. The frontend differs only in the displayed version number.
+Existing `reviews.json`, `weights.json`, `.lock` and backups remain in place. v1.1.0 archives require no migration. Language preferences live in local WebView storage. Film titles, notes, rating values, custom profile names and criterion IDs stay as entered. Close earlier versions before opening the same archive. The lock prevents concurrent writers.
 
 ## Preview (no build)
 
@@ -79,7 +83,7 @@ pip install playwright
 python -m playwright install chromium
 python tests/test_ui.py
 ```
-No npm or Python dependency ships with the desktop app.
+No npm or Python dependency ships with the desktop app. To add a language, see [CONTRIBUTING.md](CONTRIBUTING.md). Locale catalogs are bundled with the app and the file preview.
 
 ## License
 
@@ -87,4 +91,4 @@ xSuobser is licensed under the GNU General Public License, version 3 only (`GPL-
 
 ## Türkçe hızlı başlangıç
 
-Mac’ine uygun DMG’yi [GitHub Releases](https://github.com/xoffon/xSuobser/releases) sayfasından indir ve xSuobser.app’i Uygulamalar klasörüne sürükle. Kurulum için Rust veya Cargo gerekmez. Arayüzü örnek verilerle incelemek için `PREVIEW.command` dosyasını aç. Kaynaktan DMG oluşturmak için `BUILD_DMG.command` dosyasına çift tıkla.
+Apple Silicon DMG’yi aç ve xSuobser.app’i Uygulamalar klasörüne sürükle. Kurulum için Rust veya Cargo gerekmez. **Ayarlar → Dil** bölümünden Türkçe, English veya Sistem dili seçilebilir. Arayüzü örnek verilerle incelemek için `PREVIEW.command` dosyasını aç. Kaynaktan DMG oluşturmak için `BUILD_DMG.command` dosyasına çift tıkla.

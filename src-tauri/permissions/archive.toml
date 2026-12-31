@@ -1,8 +1,8 @@
 [[permission]]
 identifier = "archive-workflow"
-description = "Only the ten existing review, profile, ranking and export commands."
+description = "Review, profile, ranking, export and menu localization commands."
 commands.allow = [
   "open_archive", "new_review", "save_review", "remove_review",
   "save_weights", "suggest_profile", "export_preview", "export_save",
-  "open_archive_folder", "get_ranking"
+  "open_archive_folder", "get_ranking", "localize_menu"
 ]

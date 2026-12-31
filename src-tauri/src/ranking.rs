@@ -7,9 +7,6 @@ pub enum Metric {
     Criterion(Criterion),
 }
 impl Metric {
-    pub fn label(self) -> &'static str {
-        match self { Self::Overall => "Genel puan", Self::Criterion(c) => c.label() }
-    }
     pub fn value(self, r: &Review, w: &Weights) -> Option<f64> {
         match self {
             Self::Overall => { let p = w.choose(None,r,false).ok()?; r.score(w.get(&p).ok()?) }

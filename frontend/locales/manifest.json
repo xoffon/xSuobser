@@ -1,0 +1,17 @@
+{
+  "default": "en",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "decimal": ".",
+      "date": "%m/%d/%Y"
+    },
+    {
+      "code": "tr",
+      "name": "Türkçe",
+      "decimal": ",",
+      "date": "%d.%m.%Y"
+    }
+  ]
+}
